@@ -1,0 +1,21 @@
+{
+  "log": [
+    "[scan] snapshot 2026-12-07: 40 tokens from adapter \"mock\"",
+    "[score] scored 40 tokens (liquidity/momentum/volatility/volume/age/fdv)",
+    "[rank] top: LUNE 87.6, DRID 85.8, NOVT 85.3",
+    "[deep-dive] enriched top 5 with drawdown, supply check and holder concentration (mock Solana RPC)",
+    "[alerts] 17 alerts (3 critical)",
+    "[flags] EXTREME_FDV_RATIO=4, FEW_HOLDERS=1, LIQUIDITY_DROP=2, LOW_LIQUIDITY=1, NO_LIQUIDITY=1, PRICE_CRASH_7D=1, THIN_VOLUME=1, VERY_YOUNG_TOKEN=1, VOLUME_SPIKE=1"
+  ],
+  "flagCounts": {
+    "EXTREME_FDV_RATIO": 4,
+    "LIQUIDITY_DROP": 2,
+    "THIN_VOLUME": 1,
+    "VERY_YOUNG_TOKEN": 1,
+    "PRICE_CRASH_7D": 1,
+    "VOLUME_SPIKE": 1,
+    "LOW_LIQUIDITY": 1,
+    "NO_LIQUIDITY": 1,
+    "FEW_HOLDERS": 1
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "title": "Longtail Scout",
+  "snapshotDate": "2026-12-07",
+  "source": "mock",
+  "disclaimer": "Research aid only — not financial advice. Scores are rule-based triage signals, not predictions. All tokens and numbers in this v1 prototype are fictional demo data.",
+  "scanned": 40,
+  "alerts": 17,
+  "criticalAlerts": 3,
+  "top": [
+    {
+      "symbol": "LUNE",
+      "name": "LunaVerse",
+      "score": 87.57,
+      "grade": "A",
+      "riskLevel": "Low",
+      "change7d": 0.0511,
+      "liquidityUsd": 2998358.84,
+      "flags": []
+    },
+    {
+      "symbol": "DRID",
+      "name": "DriftGrid",
+      "score": 85.75,
+      "grade": "A",
+      "riskLevel": "Low",
+      "change7d": 0.0117,
+      "liquidityUsd": 2373702.17,
+      "flags": []
+    },
+    {
+      "symbol": "NOVT",
+      "name": "NovaNest",
+      "score": 85.29,
+      "grade": "A",
+      "riskLevel": "Low",
+      "change7d": 0.0481,
+      "liquidityUsd": 11009217.31,
+      "flags": []
+    },
+    {
+      "symbol": "ORBS",
+      "name": "OrbitWorks",
+      "score": 83.03,
+      "grade": "A",
+      "riskLevel": "Low",
+      "change7d": 0.3937,
+      "liquidityUsd": 603962.62,
+      "flags": []
+    },
+    {
+      "symbol": "HALS",
+      "name": "HaloWorks",
+      "score": 80.71,
+      "grade": "A",
+      "riskLevel": "Low",
+      "change7d": 0.0495,
+      "liquidityUsd": 1877053.59,
+      "flags": []
+    }
+  ]
+}
