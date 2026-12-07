@@ -148,14 +148,14 @@ This prototype was **built with AI assistance** (code, mock-data design, scoring
 | Dec 15 | Public repo, demo video, submission write-up |
 | **Dec 16 07:59** | **Submission deadline** (2026-12-15T23:59Z) |
 
-## Pending steps (require human approval — none done yet)
+## Status and pending steps
 
-- [ ] **Claim CoinGecko Analyst API key by 2026-12-13 07:59 CST** — needs a CoinGecko account/email; not claimed.
-- [ ] **CoinGecko regional eligibility recheck** — confirm the Analyst plan/key is available to the submitter's region before relying on it.
-- [ ] **Superteam Earn account** — not registered.
-- [ ] **Solana wallet for payout** — not created. (Payout only; the agent itself never needs a wallet.)
-- [ ] **Public GitHub repo** — not created; this prototype is local-only.
-- [ ] **Demo video** — not recorded.
+- [x] **Public GitHub repo** — live: https://github.com/904908915-eng/longtail-scout
+- [x] **CoinGecko regional eligibility** — verified 2026-12-07: the submitter's country is not on CoinGecko's excluded-countries list.
+- [x] **Solana wallet for payout** — created. (Payout only; the agent itself never needs a wallet.)
+- [ ] **Claim CoinGecko Analyst API key by 2026-12-13 07:59 CST** — claim in progress via the hackathon access form.
+- [ ] **Superteam Earn account** — registration in progress.
+- [ ] **Demo video** — not recorded yet.
 - [ ] Final human review of scoring weights, disclaimers and submission text.
 
 ## License / status
