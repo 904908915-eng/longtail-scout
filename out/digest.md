@@ -1,6 +1,7 @@
 # Longtail Scout — Daily Digest (2026-12-07)
 
 > Research aid only — not financial advice. Scores are rule-based triage signals, not predictions. All tokens and numbers in this v1 prototype are fictional demo data.
+> Data source: deterministic mock snapshot (seed 20261207) — fictional demo data.
 
 Scanned **40 fictional Solana long-tail tokens** (mock snapshot, seed 20261207). The agent ranked them by a 0-100 composite of liquidity, momentum, volatility, volume health, age and FDV discipline, deep-dived the top 5, and raised **17 alerts**.
 

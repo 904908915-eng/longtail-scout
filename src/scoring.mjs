@@ -97,7 +97,10 @@ export function volumeScore(token) {
 }
 
 export function ageScore(token) {
-  const age = token.ageDays ?? 0;
+  // Unknown age (live tokens without a CoinGecko genesis date) scores a
+  // neutral 50 instead of being treated as brand-new.
+  if (token.ageDays == null) return 50;
+  const age = token.ageDays;
   return clamp(15 + 85 * (1 - Math.exp(-age / 120)));
 }
 
@@ -131,7 +134,7 @@ export function computeFlags(token) {
   if ((token.volume24h ?? 0) < 1_000 && liq > 0) flags.push(flag("THIN_VOLUME", "warn", `24h volume is only ${fmtUsd(token.volume24h ?? 0)}.`));
   if (fr > 10) flags.push(flag("EXTREME_FDV_RATIO", "critical", `FDV is ${fmtNum(fr, 1)}x market cap — heavy future unlock dilution.`));
   else if (fr > 5) flags.push(flag("EXTREME_FDV_RATIO", "warn", `FDV is ${fmtNum(fr, 1)}x market cap.`));
-  if ((token.ageDays ?? 0) < 7) flags.push(flag("VERY_YOUNG_TOKEN", "warn", `Token is only ${token.ageDays} days old — minimal track record.`));
+  if (token.ageDays != null && token.ageDays < 7) flags.push(flag("VERY_YOUNG_TOKEN", "warn", `Token is only ${token.ageDays} days old — minimal track record.`));
   if (vol > 0.25) flags.push(flag("HIGH_VOLATILITY", "warn", `Daily volatility is ${(vol * 100).toFixed(0)}% (stdev of log returns).`));
   if (ch7 <= -0.5) flags.push(flag("PRICE_CRASH_7D", "warn", `Price fell ${fmtPct(ch7)} in 7 days.`));
   if ((token.holders ?? Infinity) < 100) flags.push(flag("FEW_HOLDERS", "info", `Only ${token.holders} holders — concentration risk.`));
@@ -183,7 +186,7 @@ export function scoreToken(token) {
     `Momentum: 7d ${fmtPct(metrics.change7d)}, 30d ${fmtPct(metrics.change30d)} → ${components.momentum.toFixed(0)}/100.`,
     `Volatility: daily stdev ${(metrics.dailyVolatility * 100).toFixed(1)}% → ${components.volatility.toFixed(0)}/100 (calmer scores higher).`,
     `Volume: 24h is ${fmtNum(metrics.volumeRatio, 2)}x the 30-day median → ${components.volume.toFixed(0)}/100 (peaks near 1.5x).`,
-    `Age: ${token.ageDays} days → ${components.age.toFixed(0)}/100.`,
+    `Age: ${token.ageDays == null ? "unknown (no genesis date)" : `${token.ageDays} days`} → ${components.age.toFixed(0)}/100.`,
     `FDV/market-cap ratio ${Number.isFinite(metrics.fdvRatio) ? fmtNum(metrics.fdvRatio, 2) : "∞"}x → ${components.fdv.toFixed(0)}/100.`,
   ];
   return {

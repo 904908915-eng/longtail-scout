@@ -2,6 +2,8 @@
   "title": "Longtail Scout",
   "snapshotDate": "2026-12-07",
   "source": "mock",
+  "dataSource": "Deterministic mock dataset (fictional demo data)",
+  "fetchedAt": "2026-12-07T00:00:00.000Z",
   "disclaimer": "Research aid only — not financial advice. Scores are rule-based triage signals, not predictions. All tokens and numbers in this v1 prototype are fictional demo data.",
   "scanned": 40,
   "alerts": 17,

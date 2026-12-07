@@ -4,10 +4,11 @@ import { CoinGeckoAdapter, mapMarketsRow, PLANNED_ENDPOINTS } from "../src/adapt
 import { SolanaMockAdapter, SolanaLiveAdapter, buildRpcRequest } from "../src/adapters/solana.mjs";
 import { generateDataset } from "../src/mockData.mjs";
 
-test("CoinGecko adapter refuses to run without a key (no network)", async () => {
+test("CoinGecko adapter refuses to run without key or helper (no network)", async () => {
   let fetchCalled = false;
   const adapter = new CoinGeckoAdapter({
     apiKey: undefined,
+    helperPath: null,
     fetchImpl: async () => {
       fetchCalled = true;
       throw new Error("must not be called");
@@ -49,7 +50,18 @@ test("Solana mock adapter: supply matches token, RPC builder is well-formed", ()
   assert.deepEqual(req, { jsonrpc: "2.0", id: 1, method: "getTokenSupply", params: [token.mint] });
 });
 
-test("Solana live adapter refuses to run without an RPC URL", async () => {
-  const live = new SolanaLiveAdapter({ rpcUrl: undefined });
-  await assert.rejects(() => live.getTokenSupply("DEMO"), /SOLANA_RPC_URL/);
+test("Solana live adapter defaults to mainnet RPC and degrades on failure", async () => {
+  const live = new SolanaLiveAdapter({
+    fetchImpl: async () => {
+      throw new Error("network down");
+    },
+    minIntervalMs: 0,
+    sleep: async () => {},
+  });
+  assert.match(live.rpcUrl, /api\.mainnet-beta\.solana\.com/);
+  const supply = await live.getTokenSupply("DEMO1111111111111111111111111111111111111");
+  assert.equal(supply.available, false);
+  assert.match(supply.reason, /network down/);
+  const noMint = await live.getTokenSupply({ mint: null });
+  assert.equal(noMint.available, false);
 });

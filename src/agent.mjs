@@ -19,13 +19,26 @@ function maxDrawdown(token) {
   return worst;
 }
 
-function deepDive(token, scored, solana) {
-  const supply = solana.getTokenSupply(token);
-  const largest = solana.getTokenLargestAccounts(token);
+function supplyMatches(reported, onChain) {
+  if (onChain == null || reported == null) return null;
+  return Math.abs(onChain - reported) <= Math.max(1, Math.abs(reported) * 0.001);
+}
+
+// solanaData: { supply, largest, account, sourceLabel } — supply/largest/
+// account are adapter results ({ available, value, ... }); unavailable
+// results degrade to explicit notes instead of failing the dive.
+function deepDive(token, scored, solanaData) {
+  const { supply, largest, account, sourceLabel } = solanaData;
+  const supplyAvailable = supply?.available !== false && supply?.value?.uiAmount != null;
+  const onChainSupply = supplyAvailable ? supply.value.uiAmount : null;
+  const top10Share = largest?.available !== false ? largest?.top10Share ?? null : null;
   const notes = [];
   if (scored.metrics.change30d > 0.5) notes.push(`Strong 30-day run (${fmtPct(scored.metrics.change30d)}) — check whether news or a single pool drives it.`);
   if (scored.metrics.liquidityChange7d > 0.2) notes.push(`Liquidity is building (${fmtPct(scored.metrics.liquidityChange7d)} in 7d).`);
-  if (largest.top10Share > 0.5) notes.push(`Top-10 wallets hold ~${(largest.top10Share * 100).toFixed(0)}% of supply (mock) — concentration risk.`);
+  if (top10Share != null && top10Share > 0.5) notes.push(`Top-10 wallets hold ~${(top10Share * 100).toFixed(0)}% of supply (${sourceLabel}) — concentration risk.`);
+  if (!supplyAvailable) notes.push(`Solana supply check unavailable (${supply?.reason ?? "no data"}) — verify supply manually.`);
+  if (account?.available && account.mintAuthority) notes.push("Mint authority is still active — total supply can increase.");
+  if (account?.available && account.freezeAuthority) notes.push("Freeze authority is set — token accounts can be frozen by the authority.");
   if (scored.flags.length === 0) notes.push("No risk flags triggered by current rules.");
   if (scored.score >= 75) notes.push("Composite score is in the top band; still verify fundamentals manually before any decision.");
   return {
@@ -36,11 +49,26 @@ function deepDive(token, scored, solana) {
     volumeRatio: scored.metrics.volumeRatio,
     supplyCheck: {
       reportedTotalSupply: token.totalSupply,
-      mockOnChainSupply: supply.value.uiAmount,
-      match: supply.value.uiAmount === token.totalSupply,
+      onChainSupply,
+      match: supplyMatches(token.totalSupply, onChainSupply),
+      available: supplyAvailable,
+      source: sourceLabel,
+      unavailableReason: supplyAvailable ? null : supply?.reason ?? "no data",
     },
-    top10HolderShare: largest.top10Share,
+    top10HolderShare: top10Share,
+    mintDecimals: account?.available ? account.decimals ?? null : null,
+    mintAuthority: account?.available ? account.mintAuthority ?? null : null,
+    freezeAuthority: account?.available ? account.freezeAuthority ?? null : null,
     notes,
+  };
+}
+
+function mockSolanaData(token, solana) {
+  return {
+    supply: solana.getTokenSupply(token),
+    largest: solana.getTokenLargestAccounts(token),
+    account: solana.getAccountInfo(token),
+    sourceLabel: "mock",
   };
 }
 
@@ -70,7 +98,10 @@ function buildAlerts(ranked, watchlistSymbols) {
   return alerts;
 }
 
-export function runAgent({ adapter, topN = 5, watchlistSymbols = [] }) {
+// solana: synchronous adapter for the deep-dive step (mock by default).
+// Pass null to defer deep-dives to enrichDeepDives() with a live async
+// Solana adapter; ranking/alerts are unaffected either way.
+export function runAgent({ adapter, topN = 5, watchlistSymbols = [], solana = new SolanaMockAdapter() }) {
   const log = [];
   const meta = adapter.getMeta();
   const tokens = adapter.getTokens();
@@ -84,11 +115,14 @@ export function runAgent({ adapter, topN = 5, watchlistSymbols = [] }) {
   );
   log.push(`[rank] top: ${ranked.slice(0, 3).map((r) => `${r.token.symbol} ${r.scored.score.toFixed(1)}`).join(", ")}`);
 
-  const solana = new SolanaMockAdapter();
-  for (let i = 0; i < Math.min(topN, ranked.length); i++) {
-    ranked[i].deepDive = deepDive(ranked[i].token, ranked[i].scored, solana);
+  if (solana) {
+    for (let i = 0; i < Math.min(topN, ranked.length); i++) {
+      ranked[i].deepDive = deepDive(ranked[i].token, ranked[i].scored, mockSolanaData(ranked[i].token, solana));
+    }
+    log.push(`[deep-dive] enriched top ${Math.min(topN, ranked.length)} with drawdown, supply check and holder concentration (mock Solana RPC)`);
+  } else {
+    log.push(`[deep-dive] deferred to live Solana RPC enrichment for top ${Math.min(topN, ranked.length)}`);
   }
-  log.push(`[deep-dive] enriched top ${Math.min(topN, ranked.length)} with drawdown, supply check and holder concentration (mock Solana RPC)`);
 
   const alerts = buildAlerts(ranked, watchlistSymbols);
   log.push(`[alerts] ${alerts.length} alerts (${alerts.filter((a) => a.severity === "critical").length} critical)`);
@@ -98,4 +132,25 @@ export function runAgent({ adapter, topN = 5, watchlistSymbols = [] }) {
   log.push(`[flags] ${Object.entries(flagCounts).sort().map(([k, v]) => `${k}=${v}`).join(", ") || "none"}`);
 
   return { meta, ranked, alerts, log, flagCounts };
+}
+
+// Live deep-dive enrichment: replaces (or fills) the top-N deep dives
+// with read-only Solana RPC data. Sequential per token so the RPC
+// client's rate limiting sees a calm, ordered request stream. RPC
+// failures arrive as { available: false } and surface as notes.
+export async function enrichDeepDives(result, solana, topN = 5) {
+  const n = Math.min(topN, result.ranked.length);
+  let available = 0;
+  for (let i = 0; i < n; i++) {
+    const { token, scored } = result.ranked[i];
+    const supply = await solana.getTokenSupply(token);
+    const largest = await solana.getTokenLargestAccounts(token, supply?.value?.uiAmount ?? null);
+    const account = await solana.getAccountInfo(token);
+    result.ranked[i].deepDive = deepDive(token, scored, { supply, largest, account, sourceLabel: "solana-rpc" });
+    if (supply?.available) available += 1;
+  }
+  result.log.push(
+    `[deep-dive] live Solana RPC enrichment: supply data available for ${available}/${n} top tokens (read-only getTokenSupply/getTokenLargestAccounts/getAccountInfo)`,
+  );
+  return result;
 }

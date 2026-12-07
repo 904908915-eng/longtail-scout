@@ -1,7 +1,7 @@
 // Self-contained offline dashboard (inline CSS + inline SVG, zero external
 // references — no fonts, scripts, images or links loaded from anywhere).
 import { escHtml, fmtUsd, fmtPct } from "./format.mjs";
-import { DISCLAIMER } from "./report.mjs";
+import { disclaimerFor, isLiveMeta } from "./report.mjs";
 
 function sparkline(series, w = 120, h = 32) {
   const prices = series.map((d) => d.price);
@@ -95,7 +95,7 @@ export function dashboardHtml(result) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Longtail Scout — Solana Long-Tail Research Dashboard (Mock Demo)</title>
+<title>Longtail Scout — Solana Long-Tail Research Dashboard (${isLiveMeta(meta) ? "Live Data" : "Mock Demo"})</title>
 <style>
   body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0b1220; color: #e5e7eb; margin: 0; padding: 24px; }
   h1 { font-size: 26px; margin: 0 0 4px; }
@@ -124,8 +124,8 @@ export function dashboardHtml(result) {
 </head>
 <body>
 <h1>Longtail Scout</h1>
-<div class="sub">Solana long-tail token research agent · mock snapshot ${escHtml(meta.snapshotDate)} · seed ${meta.seed} · offline demo</div>
-<div class="banner">${escHtml(DISCLAIMER)}</div>
+<div class="sub">Solana long-tail token research agent · ${isLiveMeta(meta) ? `live CoinGecko snapshot ${escHtml(meta.snapshotDate)} · fetched ${escHtml(meta.generatedAt)} · read-only Solana RPC checks` : `mock snapshot ${escHtml(meta.snapshotDate)} · seed ${meta.seed} · offline demo`}</div>
+<div class="banner">${escHtml(disclaimerFor(meta))}</div>
 
 <div class="stats">
   <div class="stat"><div class="n">${ranked.length}</div><div class="l">tokens scanned</div></div>
@@ -153,7 +153,7 @@ ${alertItems}
 <h2>Flag census</h2>
 <div class="panel">${flagSummary || '<span class="muted">No flags.</span>'}</div>
 
-<footer>Longtail Scout v1 · deterministic mock adapter · scores are triage aids, not predictions · ${escHtml(DISCLAIMER)}</footer>
+<footer>Longtail Scout ${isLiveMeta(meta) ? "live mode · CoinGecko + Solana RPC" : "v1 · deterministic mock adapter"} · scores are triage aids, not predictions · ${escHtml(disclaimerFor(meta))}</footer>
 </body>
 </html>
 `;

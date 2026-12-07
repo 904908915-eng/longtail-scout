@@ -1,2 +1,6 @@
 node_modules/
 .env
+# Live data stays local: raw API cache + mapped snapshot. The committed
+# submission artifacts are the generated reports under out/.
+data/cache/
+data/live-snapshot.json
