@@ -100,7 +100,23 @@ export const STABLECOIN_SYMBOLS = new Set([
 export function isStablecoin(row) {
   if (!row) return false;
   if (STABLECOIN_IDS.has(String(row.id ?? "").toLowerCase())) return true;
-  return STABLECOIN_SYMBOLS.has(String(row.symbol ?? "").toUpperCase());
+  if (STABLECOIN_SYMBOLS.has(String(row.symbol ?? "").toUpperCase())) return true;
+  // Peg heuristic for stablecoins missing from the lists (e.g. AUSD, FRXUSD
+  // in the 2026-12-07 live run): priced at ~$1 with near-zero 7d/30d drift.
+  // A research ranking topped by dollar pegs is noise, so they leave the
+  // universe the same way listed stablecoins do.
+  const price = Number(row.current_price);
+  const d7 = Math.abs(Number(row.price_change_percentage_7d_in_currency));
+  const d30 = Math.abs(Number(row.price_change_percentage_30d_in_currency));
+  return (
+    Number.isFinite(price) &&
+    price >= 0.97 &&
+    price <= 1.03 &&
+    Number.isFinite(d7) &&
+    d7 < 1 &&
+    Number.isFinite(d30) &&
+    d30 < 2
+  );
 }
 
 // Long-tail universe: drop stablecoins, skip the top `skipTop` majors,
@@ -256,7 +272,7 @@ export function makeHelperFetch({ helperPath, execImpl = execFileAsync, python =
   let counter = 0;
   return async function helperFetch(url) {
     const u = new URL(url);
-    const path = `${u.pathname.replace(/^\/api\/v3/, "")}${u.search}`;
+    const path = `${u.pathname}${u.search}`; // helper expects the full /api/v3/... path
     const outFile = join(tmpdir(), `cg-helper-${process.pid}-${counter++}.json`);
     try {
       await execImpl(python, [helperPath, path, "--out", outFile]);

@@ -7,7 +7,7 @@
 // with read-only Solana RPC checks, and writes the same out/ files with
 // live source labelling. In proxied environments run live mode with
 // NODE_USE_ENV_PROXY=1 so Node's fetch honours the proxy env vars.
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateDataset } from "./mockData.mjs";
@@ -50,6 +50,11 @@ export async function buildAll(root = ROOT, { live = false, refresh = false, fet
 
   await mkdir(join(root, "data"), { recursive: true });
   await mkdir(join(root, "out", "briefs"), { recursive: true });
+  // Briefs are per-run products: drop stale ones so out/briefs always
+  // matches the current top 5 (a live run after a mock run must not mix).
+  for (const stale of await readdir(join(root, "out", "briefs"))) {
+    if (stale.endsWith(".md")) await rm(join(root, "out", "briefs", stale));
+  }
 
   // Mock keeps the committed demo dataset; live snapshots stay local
   // (data/live-snapshot.json is gitignored — out/ carries the products).

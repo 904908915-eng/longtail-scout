@@ -1,21 +1,19 @@
 {
   "log": [
-    "[scan] snapshot 2026-12-07: 40 tokens from adapter \"mock\"",
-    "[score] scored 40 tokens (liquidity/momentum/volatility/volume/age/fdv)",
-    "[rank] top: LUNE 87.6, DRID 85.8, NOVT 85.3",
-    "[deep-dive] enriched top 5 with drawdown, supply check and holder concentration (mock Solana RPC)",
-    "[alerts] 17 alerts (3 critical)",
-    "[flags] EXTREME_FDV_RATIO=4, FEW_HOLDERS=1, LIQUIDITY_DROP=2, LOW_LIQUIDITY=1, NO_LIQUIDITY=1, PRICE_CRASH_7D=1, THIN_VOLUME=1, VERY_YOUNG_TOKEN=1, VOLUME_SPIKE=1"
+    "[scan] snapshot 2026-12-07: 120 tokens from adapter \"coingecko-live\"",
+    "[score] scored 120 tokens (liquidity/momentum/volatility/volume/age/fdv)",
+    "[rank] top: ONYC 83.8, XAUT0 80.7, ORCA 80.5",
+    "[deep-dive] deferred to live Solana RPC enrichment for top 5",
+    "[alerts] 77 alerts (10 critical)",
+    "[flags] EXTREME_FDV_RATIO=1, HIGH_VOLATILITY=1, LOW_LIQUIDITY=9, NO_LIQUIDITY=9, THIN_VOLUME=6, VOLUME_SPIKE=1",
+    "[deep-dive] live Solana RPC enrichment: supply data available for 3/5 top tokens (read-only getTokenSupply/getTokenLargestAccounts/getAccountInfo)"
   ],
   "flagCounts": {
-    "EXTREME_FDV_RATIO": 4,
-    "LIQUIDITY_DROP": 2,
-    "THIN_VOLUME": 1,
-    "VERY_YOUNG_TOKEN": 1,
-    "PRICE_CRASH_7D": 1,
+    "LOW_LIQUIDITY": 9,
+    "THIN_VOLUME": 6,
+    "EXTREME_FDV_RATIO": 1,
     "VOLUME_SPIKE": 1,
-    "LOW_LIQUIDITY": 1,
-    "NO_LIQUIDITY": 1,
-    "FEW_HOLDERS": 1
+    "HIGH_VOLATILITY": 1,
+    "NO_LIQUIDITY": 9
   }
 }

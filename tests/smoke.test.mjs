@@ -35,7 +35,7 @@ test("briefs and digest carry disclaimers and demo labelling", () => {
   assert.ok(digest.includes(result.ranked[0].token.symbol));
 });
 
-test("generated out/dashboard.html on disk matches the pipeline top token", async () => {
+test("generated out/dashboard.html on disk matches its run mode", async () => {
   const { result } = pipeline();
   let onDisk;
   try {
@@ -43,6 +43,14 @@ test("generated out/dashboard.html on disk matches the pipeline top token", asyn
   } catch {
     return; // demo not run yet in this environment; in-memory checks above still apply
   }
-  assert.ok(onDisk.includes(result.ranked[0].token.symbol));
-  assert.ok(!/https?:\/\//.test(onDisk));
+  assert.ok(!/https?:\/\//.test(onDisk), "dashboard must not reference external URLs");
+  assert.ok(onDisk.includes("not financial advice"), "dashboard must carry the disclaimer");
+  if (/fictional/i.test(onDisk)) {
+    // Mock demo output: must match the deterministic mock pipeline.
+    assert.ok(onDisk.includes(result.ranked[0].token.symbol));
+  } else {
+    // Live output: must label its data source and fetch time instead.
+    assert.ok(onDisk.includes("CoinGecko"), "live dashboard must name its data source");
+    assert.ok(/Fetched|fetched/i.test(onDisk), "live dashboard must show when data was fetched");
+  }
 });

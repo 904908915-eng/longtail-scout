@@ -47,9 +47,15 @@ def main():
     d = ImageDraw.Draw(img)
 
     d.text((48, 36), "Longtail Scout", font=font(44, bold=True), fill=TEXT)
+    live = data.get("source") == "coingecko-live"
+    subtitle = (
+        f"Solana long-tail research agent · live CoinGecko data {data['snapshotDate']} · {data['scanned']} tokens scanned"
+        if live
+        else f"Solana long-tail research agent · mock snapshot {data['snapshotDate']} · {data['scanned']} fictional tokens scanned"
+    )
     d.text(
         (48, 92),
-        f"Solana long-tail research agent · mock snapshot {data['snapshotDate']} · {data['scanned']} fictional tokens scanned",
+        subtitle,
         font=font(20),
         fill=MUTED,
     )
@@ -75,9 +81,14 @@ def main():
         d.text((bar_x, y + 54), f"risk {t['riskLevel']} · 7d {t['change7d'] * 100:+.1f}% · {flags}", font=font(16), fill=MUTED)
         y += 92
 
+    footer = (
+        f"Live market data via CoinGecko, fetched {data.get('fetchedAt', data['snapshotDate'])}. Scores are triage aids, not predictions."
+        if live
+        else "All tokens and numbers are fictional demo data. Scores are triage aids, not predictions."
+    )
     d.text(
         (48, H - 44),
-        "All tokens and numbers are fictional demo data. Scores are triage aids, not predictions.",
+        footer,
         font=font(17),
         fill=MUTED,
     )

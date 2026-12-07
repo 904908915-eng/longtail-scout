@@ -171,6 +171,15 @@ test("stablecoin filter + long-tail selection skips majors after exclusion", () 
   assert.equal(universe.length, 15);
   assert.equal(universe[0].id, "fixture-coin-32");
   assert.ok(universe.every((r) => !isStablecoin(r)));
+  // Peg heuristic: unlisted dollar pegs (AUSD/FRXUSD in the live run) count too.
+  assert.equal(
+    isStablecoin({ id: "agora-dollar", symbol: "ausd", current_price: 0.9998, price_change_percentage_7d_in_currency: 0.02, price_change_percentage_30d_in_currency: -0.05 }),
+    true,
+  );
+  assert.equal(
+    isStablecoin({ id: "cheap-volatile", symbol: "chp", current_price: 1.01, price_change_percentage_7d_in_currency: 18.4, price_change_percentage_30d_in_currency: -22.1 }),
+    false,
+  );
 });
 
 test("liquidity proxy is 2x turnover capped at market cap", () => {
@@ -334,7 +343,7 @@ test("helper transport: vault helper path used when no API key", async () => {
     const path = args[1];
     const out = args[args.indexOf("--out") + 1];
     let body;
-    if (path.startsWith("/coins/markets")) body = marketsFixture();
+    if (path.startsWith("/api/v3/coins/markets")) body = marketsFixture();
     else if (path.includes("/market_chart")) body = chartFixture();
     else if (path.includes("/onchain/")) body = poolsFixture(mintFor("fixture-coin-46"));
     else body = detailFixture(mintFor("fixture-coin-46"));
@@ -357,7 +366,7 @@ test("helper transport: vault helper path used when no API key", async () => {
   assert.ok(seen.length >= 4);
   assert.equal(seen[0][0], "python3");
   assert.equal(seen[0][1], "/fake/cg_get.py");
-  assert.ok(seen[0][2].startsWith("/coins/markets"));
+  assert.ok(seen[0][2].startsWith("/api/v3/coins/markets"), "helper receives the full /api/v3 path it requires");
 });
 
 test("no key and no helper: refuses before any request", async () => {
